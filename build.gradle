@@ -1,0 +1,38 @@
+plugins {
+    id 'application'
+}
+
+group = 'lt.alytus'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'technology.tabula:tabula:1.0.5'
+}
+
+application {
+    mainClass = 'lt.alytus.trash.TrashCalendarGui'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.register('fatJar', Jar) {
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'lt.alytus.trash.TrashCalendarGui'
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    // Strips BouncyCastle signature files so Java won't reject the merged JAR
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+}
